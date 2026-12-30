@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Person 1 - Outdoor Promotion Tracker</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-2: #0b1220;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #22c55e;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+      --border: #334155;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Myanmar", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 16px;
+    }
+    .wrap { max-width: 720px; margin: 0 auto; }
+    .top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    h1 { font-size: 1.25rem; margin: 0; }
+    .sub { color: var(--muted); font-size: 0.875rem; margin-top: 2px; }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+    }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--warn); }
+    .dot.ok { background: var(--accent-2); }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+    .sec-title { font-size: 0.95rem; font-weight: 700; margin: 0 0 10px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); gap: 8px; }
+    button.opt {
+      background: var(--card-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 10px;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    button.opt.active {
+      background: rgba(56, 189, 248, 0.18);
+      border-color: var(--accent);
+      font-weight: 700;
+    }
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+    .btn {
+      border: none;
+      border-radius: 10px;
+      padding: 12px 16px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-primary { background: var(--accent-2); color: #052e16; flex: 1; min-width: 180px; }
+    .btn-sec { background: var(--card-2); color: var(--text); border: 1px solid var(--border); }
+    .btn-danger { background: rgba(239, 68, 68, 0.15); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.4); }
+    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 14px; }
+    .stat { background: var(--card-2); border: 1px solid var(--border); border-radius: 12px; padding: 12px; text-align: center; }
+    .stat .n { font-size: 1.4rem; font-weight: 800; color: var(--accent); }
+    .stat .l { font-size: 0.78rem; color: var(--muted); }
+    table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+    th, td { border-bottom: 1px solid var(--border); padding: 8px 6px; text-align: left; }
+    th { color: var(--muted); font-weight: 600; }
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #0f172a;
+      color: #f8fafc;
+      border: 1px solid var(--accent);
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s;
+      z-index: 99;
+    }
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top">
+      <div>
+        <h1>Person 1 · Camping Area Tracker</h1>
+        <div class="sub">Tab: <code>Person1_Outdoor</code> · Local + Google Sheets Sync</div>
+      </div>
+      <div class="badge"><span class="dot" id="syncDot"></span><span id="syncLabel">Not Configured</span></div>
+    </div>
+
+    <div class="card">
+      <p class="sec-title">၁။ အသက်အပိုင်းအခြား</p>
+      <div class="grid" data-group="ageGroup">
+        <button type="button" class="opt" data-val="၁၈ နှစ်အောက်">၁၈ နှစ်အောက်</button>
+        <button type="button" class="opt" data-val="၁၈ - ၂၅">၁၈ - ၂၅</button>
+        <button type="button" class="opt" data-val="၂၆ - ၃၅">၂၆ - ၃၅</button>
+        <button type="button" class="opt" data-val="၃၆ - ၄၅">၃၆ - ၄၅</button>
+        <button type="button" class="opt" data-val="၄၆+">၄၆+</button>
+      </div>
+
+      <p class="sec-title" style="margin-top:14px;">၂။ နေထိုင်ရာမြို့</p>
+      <div class="grid" data-group="city">
+        <button type="button" class="opt" data-val="မော်လမြိုင်">မော်လမြိုင်</button>
+        <button type="button" class="opt" data-val="မုဒုံ">မုဒုံ</button>
+        <button type="button" class="opt" data-val="အခြား">အခြား</button>
+      </div>
+
+      <p class="sec-title" style="margin-top:14px;">၃။ ဆိုင်ကိုရောက်ဖူးလား</p>
+      <div class="grid" data-group="visitedBefore">
+        <button type="button" class="opt" data-val="ရောက်ဖူးတယ်">ရောက်ဖူးတယ်</button>
+        <button type="button" class="opt" data-val="မရောက်ဖူးဘူး">မရောက်ဖူးဘူး</button>
+      </div>
+
+      <p class="sec-title" style="margin-top:14px;">၄။ ဒီ Promotion ကိုဘယ်ကသိတာလဲ</p>
+      <div class="grid" data-group="source">
+        <button type="button" class="opt" data-val="Online">Online</button>
+        <button type="button" class="opt" data-val="ခုမြင်လို့သိတာ">ခုမြင်လို့သိတာ</button>
+        <button type="button" class="opt" data-val="တစ်ယောက်ကပြောပြလို့">တစ်ယောက်ကပြောပြလို့</button>
+      </div>
+
+      <div class="actions">
+        <button type="button" class="btn btn-primary" id="submitBtn">Save &amp; Sync</button>
+        <button type="button" class="btn btn-sec" id="undoBtn">Undo Last</button>
+        <button type="button" class="btn btn-sec" id="retryBtn">Retry Unsynced</button>
+        <button type="button" class="btn btn-sec" id="csvBtn">Export CSV</button>
+        <button type="button" class="btn btn-danger" id="clearBtn">Clear Local</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="stats">
+        <div class="stat"><div class="n" id="totalCount">0</div><div class="l">Total Logged</div></div>
+        <div class="stat"><div class="n" id="syncedCount">0</div><div class="l">Synced</div></div>
+        <div class="stat"><div class="n" id="pendingCount">0</div><div class="l">Pending</div></div>
+      </div>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr><th>Time</th><th>Age</th><th>City</th><th>Visited</th><th>Source</th><th>Sync</th></tr>
+          </thead>
+          <tbody id="logBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // =========================================================================
+    // ထည့်ရမယ့် LINE: ကိုယ့် Google Apps Script Web App (/exec) Link ကို ဒီမှာထည့်ပါ
+    // =========================================================================
+    const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbx_OzGZVlSCbOep4i9_3iNFI3ZDrWacfnqeq98c1A-M0dgyEmsu8bLwPNoQ8QXlKl9F/exec';
+
+    const STORAGE_KEY = 'promo_logs_person1_v1';
+    const OVERRIDE_KEY = 'promo_sheet_url_person1';
+
+    const state = { ageGroup: '', city: '', visitedBefore: '', source: '' };
+    let logs = loadLogs();
+
+    function getScriptUrl() {
+      const overrideUrl = (localStorage.getItem(OVERRIDE_KEY) || '').trim();
+      if (overrideUrl) return overrideUrl;
+      if (GOOGLE_SCRIPT_URL && !GOOGLE_SCRIPT_URL.includes('YOUR_GOOGLE_APPS_SCRIPT_WEB_APP_URL_HERE')) {
+        return GOOGLE_SCRIPT_URL.trim();
+      }
+      return '';
+    }
+
+    function loadLogs() {
+      try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); }
+      catch { return []; }
+    }
+
+    function saveLogs() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(logs));
+    }
+
+    function toast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toast._t);
+      toast._t = setTimeout(() => el.classList.remove('show'), 2200);
+    }
+
+    function updateBadge() {
+      const url = getScriptUrl();
+      const dot = document.getElementById('syncDot');
+      const label = document.getElementById('syncLabel');
+      if (url) {
+        dot.classList.add('ok');
+        label.textContent = 'Sheets Linked';
+      } else {
+        dot.classList.remove('ok');
+        label.textContent = 'Set GOOGLE_SCRIPT_URL';
+      }
+    }
+
+    document.querySelectorAll('.grid[data-group]').forEach((grid) => {
+      const group = grid.dataset.group;
+      grid.querySelectorAll('.opt').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state[group] = btn.dataset.val;
+          grid.querySelectorAll('.opt').forEach((b) => b.classList.toggle('active', b === btn));
+        });
+      });
+    });
+
+    function resetSelection() {
+      Object.keys(state).forEach((k) => (state[k] = ''));
+      document.querySelectorAll('.opt.active').forEach((b) => b.classList.remove('active'));
+    }
+
+    async function pushToSheet(record) {
+      const url = getScriptUrl();
+      if (!url) return false;
+      const payload = {
+        role: 'person1',
+        sourceApp: 'person1_outdoor',
+        id: record.id,
+        timestamp: record.timestamp,
+        ageGroup: record.ageGroup,
+        city: record.city,
+        visitedBefore: record.visitedBefore,
+        source: record.source
+      };
+      await fetch(url, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      return true;
+    }
+
+    function render() {
+      updateBadge();
+      const total = logs.length;
+      const synced = logs.filter((r) => r.synced).length;
+      document.getElementById('totalCount').textContent = total;
+      document.getElementById('syncedCount').textContent = synced;
+      document.getElementById('pendingCount').textContent = total - synced;
+
+      const tbody = document.getElementById('logBody');
+      tbody.innerHTML = logs.slice(0, 25).map((r) => {
+        const t = new Date(r.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        return `<tr>
+          <td>${t}</td>
+          <td>${r.ageGroup}</td>
+          <td>${r.city}</td>
+          <td>${r.visitedBefore}</td>
+          <td>${r.source}</td>
+          <td>${r.synced ? 'Synced' : 'Pending'}</td>
+        </tr>`;
+      }).join('');
+    }
+
+    document.getElementById('submitBtn').addEventListener('click', async () => {
+      if (!state.ageGroup || !state.city || !state.visitedBefore || !state.source) {
+        toast('အချက် ၄ ချက်လုံး ရွေးပေးပါ');
+        return;
+      }
+      const record = {
+        id: 'p1_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        timestamp: new Date().toISOString(),
+        ageGroup: state.ageGroup,
+        city: state.city,
+        visitedBefore: state.visitedBefore,
+        source: state.source,
+        synced: false
+      };
+      logs.unshift(record);
+      saveLogs();
+      resetSelection();
+      render();
+
+      try {
+        const sent = await pushToSheet(record);
+        if (sent) {
+          record.synced = true;
+          saveLogs();
+          render();
+          toast('Saved & Sent to Person1_Outdoor');
+        } else {
+          toast('Saved locally (URL not set)');
+        }
+      } catch {
+        toast('Saved locally (Retry later)');
+      }
+    });
+
+    document.getElementById('undoBtn').addEventListener('click', () => {
+      if (!logs.length) return;
+      logs.shift();
+      saveLogs();
+      render();
+      toast('Last entry removed');
+    });
+
+    document.getElementById('retryBtn').addEventListener('click', async () => {
+      const pending = logs.filter((r) => !r.synced);
+      if (!pending.length) { toast('No pending records'); return; }
+      for (const r of pending) {
+        try {
+          if (await pushToSheet(r)) r.synced = true;
+        } catch {}
+      }
+      saveLogs();
+      render();
+      toast('Retry finished');
+    });
+
+    document.getElementById('csvBtn').addEventListener('click', () => {
+      const rows = [['Timestamp', 'Age Group', 'City', 'Visited Before', 'Source', 'Synced', 'ID']];
+      logs.forEach((r) => rows.push([r.timestamp, r.ageGroup, r.city, r.visitedBefore, r.source, r.synced, r.id]));
+      const csv = '\uFEFF' + rows.map((row) => row.map((v) => `"${String(v).replaceAll('"', '""')}"`).join(',')).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'person1_outdoor.csv';
+      a.click();
+    });
+
+    document.getElementById('clearBtn').addEventListener('click', () => {
+      if (!confirm('Local data အားလုံး ဖျက်မှာ သေချာလား?')) return;
+      logs = [];
+      saveLogs();
+      render();
+      toast('Local cleared');
+    });
+
+    render();
+  </script>
+</body>
+</html>
